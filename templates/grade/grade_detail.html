@@ -1,0 +1,160 @@
+{% extends 'base.html' %} {% block title %}批改详情 - 作业/实验报告系统{%
+endblock %} {% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h1 class="h4 mb-3">批改详情</h1>
+        <p class="mb-1"><strong>学生：</strong>{{ submission.student }}</p>
+        <p class="mb-1"><strong>作业：</strong>{{ submission.assignment }}</p>
+        <p class="mb-1">
+          <strong>检测方式：</strong>
+          <span class="badge bg-info text-dark"
+            >{{ submission.analysis_mode_label or '文本相似度' }}</span
+          >
+        </p>
+        <p class="mb-3">
+          <strong>相似度：</strong
+          ><span class="badge bg-warning text-dark"
+            >{{ submission.similarity_score }}%</span
+          >
+        </p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <a
+            class="btn btn-outline-primary"
+            target="_blank"
+            href="{{ url_for('submission_file', id=submission.id, tab_id=current_tab_id) if current_tab_id else url_for('submission_file', id=submission.id) }}"
+            >查看原文件</a
+          >
+          {% if submission.file_ext == '.docx' %}
+          <a
+            class="btn btn-outline-success"
+            target="_blank"
+            href="{{ url_for('submission_preview', id=submission.id, from_page='grade', tab_id=current_tab_id) if current_tab_id else url_for('submission_preview', id=submission.id, from_page='grade') }}"
+            >Word 在线预览</a
+          >
+          {% endif %}
+          <a
+            class="btn btn-outline-secondary"
+            href="{{ url_for('submission_file', id=submission.id, download=1, tab_id=current_tab_id) if current_tab_id else url_for('submission_file', id=submission.id, download=1) }}"
+            >下载原文件</a
+          >
+          {% if submission.similar_to_submission_id %}
+          <a
+            class="btn btn-outline-warning"
+            target="_blank"
+            href="{{ url_for('compare_submission', id=submission.id, tab_id=current_tab_id) if current_tab_id else url_for('compare_submission', id=submission.id) }}"
+            >📊 对比报告</a
+          >
+          {% endif %}
+        </div>
+        <form
+          method="post"
+          action="{{ url_for('grade_detail', submission_id=submission.id) }}"
+        >
+          <div class="mb-3">
+            <label class="form-label">评分</label>
+            <input
+              type="range"
+              class="form-range"
+              min="0"
+              max="100"
+              step="1"
+              name="score_range"
+              value="{{ submission.score }}"
+            />
+            <input
+              type="number"
+              class="form-control mt-2"
+              name="score"
+              min="0"
+              max="100"
+              value="{{ submission.score }}"
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">教师反馈</label>
+            <textarea class="form-control" name="feedback" rows="5">
+{{ submission.feedback }}</textarea
+            >
+          </div>
+          <button type="submit" class="btn btn-success">保存批改</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h2 class="h5">辅助建议</h2>
+        <div class="mb-2">
+          <span class="badge bg-secondary"
+            >{{ suggestion.mode_label if suggestion else '文本相似度' }}</span
+          >
+          {% if suggestion and suggestion.source == 'ai' %}
+          <span class="badge bg-info ms-1">🤖 AI 生成</span>
+          <a class="text-muted small ms-2" href="?refresh=1" title="重新生成 AI 建议（消耗 API Key）">🔄</a>
+          {% endif %}
+        </div>
+        {% if suggestion and suggestion.source == 'ai' %}
+        <div class="alert alert-info py-2 px-3 mb-3 small">
+          ⚠️ <strong>AI 辅助建议，仅供参考。</strong>AI 生成的批改建议可能存在偏差，
+          请教师结合实际情况确认后决定是否采纳。
+        </div>
+        {% endif %}
+        <p class="mb-1 fw-semibold">
+          {{ suggestion.headline if suggestion else '暂无建议' }}
+        </p>
+        <p class="text-muted mb-2">
+          {{ suggestion.summary if suggestion else '系统未生成建议。' }}
+        </p>
+        {% if suggestion and suggestion.points %}
+        <ul class="mb-0 ps-3">
+          {% for point in suggestion.points %}
+          <li>{{ point }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 mb-0">提交内容</h2>
+          <a
+            class="btn btn-sm btn-outline-secondary"
+            href="{{ url_for('grade_logs') }}"
+            >批改日志</a
+          >
+        </div>
+        <div
+          class="border rounded p-3 bg-light"
+          style="white-space: pre-wrap; max-height: 72vh; overflow: auto"
+        >
+          {{ submission.content_text or '暂无提交内容。' }}
+        </div>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6">最近批改记录</h2>
+        {% if feedback_logs %}
+        <div class="vstack gap-3">
+          {% for log in feedback_logs %}
+          <div class="border rounded p-2 bg-light">
+            <div class="small text-muted">
+              {{ log.created_at }} · {{ log.teacher }}
+            </div>
+            <div class="fw-semibold">{{ log.suggestion_title }}</div>
+            <div class="small text-muted">{{ log.suggestion_text }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-muted">暂无日志。</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

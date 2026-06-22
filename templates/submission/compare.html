@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% block title %}相似度对比报告 - 作业/实验报告系统{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+  <div>
+    <h1 class="h4 mb-1">相似度对比报告</h1>
+    <p class="text-muted mb-0">
+      作业：{{ left.assignment }} &nbsp;|&nbsp;
+      整体相似度：
+      <span class="badge {% if stats.overall_similarity >= 70 %}bg-danger{% elif stats.overall_similarity >= 40 %}bg-warning text-dark{% else %}bg-success{% endif %} fs-6">
+        {{ stats.overall_similarity }}%
+      </span>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('view_submission', id=left.id) }}">返回提交详情</a>
+    {% if current_user_role == 'teacher' %}
+    <a class="btn btn-outline-secondary" href="{{ url_for('grade_detail', submission_id=left.id) }}">进入批改</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- 提交元信息 -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold py-2">
+        <span class="badge bg-primary me-2">A. 当前提交</span>
+        {{ left.student }} — {{ left.submit_time }}
+      </div>
+      <div class="card-body small py-2">
+        <span class="me-3"><strong>作业：</strong>{{ left.assignment }}</span>
+        <span class="me-3"><strong>得分：</strong>{{ left.score if left.score is not none else '未评分' }}</span>
+        {% if left.file_name %}<span><strong>文件：</strong>{{ left.file_name }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold py-2">
+        <span class="badge bg-secondary me-2">B. 相似源头</span>
+        {{ right.student }} — {{ right.submit_time }}
+      </div>
+      <div class="card-body small py-2">
+        <span class="me-3"><strong>作业：</strong>{{ right.assignment }}</span>
+        <span class="me-3"><strong>得分：</strong>{{ right.score if right.score is not none else '未评分' }}</span>
+        {% if right.file_name %}<span><strong>文件：</strong>{{ right.file_name }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 对比分析区域 ===== -->
+{% if compare_analysis %}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <!-- LLM 综合分析 -->
+    {% if compare_ai %}
+    <div class="alert alert-{{ compare_ai.level }} d-flex gap-2 mb-3">
+      <div class="flex-shrink-0 fs-5">{{ '🤖' if compare_ai.level == 'danger' else '📋' }}</div>
+      <div class="flex-grow-1">
+        <div class="fw-bold mb-1">{{ compare_ai.headline }}
+          <a class="text-muted small ms-2" href="?refresh=1" title="重新生成 AI 分析（消耗 API Key）">🔄</a>
+        </div>
+        <div class="small">{{ compare_ai.body }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-3">
+      <!-- 结构对比 -->
+      <div class="col-md-4">
+        <h2 class="h6 mb-2">📏 结构对比</h2>
+        <table class="table table-sm table-bordered mb-0">
+          <tr><td class="text-muted small">字符数</td><td class="text-end">{{ compare_analysis.structure.chars_a }}</td><td class="text-end">{{ compare_analysis.structure.chars_b }}</td></tr>
+          <tr><td class="text-muted small">有效行数</td><td class="text-end">{{ compare_analysis.structure.lines_a }}</td><td class="text-end">{{ compare_analysis.structure.lines_b }}</td></tr>
+          <tr><td class="text-muted small">句子数</td><td class="text-end">{{ compare_analysis.structure.sentences_a }}</td><td class="text-end">{{ compare_analysis.structure.sentences_b }}</td></tr>
+        </table>
+      </div>
+
+      <!-- 共享内容 -->
+      <div class="col-md-4">
+        <h2 class="h6 mb-2">
+          <span class="badge {% if compare_analysis.shared_count >= 10 %}bg-danger{% elif compare_analysis.shared_count >= 3 %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ compare_analysis.shared_count }}</span>
+          处相似内容
+        </h2>
+        {% if compare_analysis.shared_examples %}
+        <ul class="list-unstyled mb-0 small">
+          {% for ex in compare_analysis.shared_examples %}
+          <li class="border-start border-warning border-3 ps-2 mb-2">{{ ex }}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <span class="text-muted small">未发现明显相似句子。</span>
+        {% endif %}
+      </div>
+
+      <!-- 独有内容 -->
+      <div class="col-md-4">
+        <div class="row g-2">
+          <div class="col-12">
+            <h2 class="h6 mb-2"><span class="badge bg-primary">{{ compare_analysis.unique_a_count }}</span> 处仅A有</h2>
+            {% if compare_analysis.unique_a_examples %}
+            <ul class="list-unstyled mb-0 small">
+              {% for ex in compare_analysis.unique_a_examples %}
+              <li class="border-start border-primary border-3 ps-2 mb-1">{{ ex }}</li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <span class="text-muted small">—</span>
+            {% endif %}
+          </div>
+          <div class="col-12">
+            <h2 class="h6 mb-2"><span class="badge bg-secondary">{{ compare_analysis.unique_b_count }}</span> 处仅B有</h2>
+            {% if compare_analysis.unique_b_examples %}
+            <ul class="list-unstyled mb-0 small">
+              {% for ex in compare_analysis.unique_b_examples %}
+              <li class="border-start border-secondary border-3 ps-2 mb-1">{{ ex }}</li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <span class="text-muted small">—</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 代码结构额外信息 -->
+    {% if compare_analysis.code_details and not compare_analysis.code_details.parse_error %}
+    {% set cd = compare_analysis.code_details %}
+    <hr class="my-2">
+    <div class="row g-2 small">
+      {% if cd.common_funcs %}
+      <div class="col-md-6">
+        <span class="badge bg-warning text-dark">共同函数 ({{ cd.common_funcs|length }})</span>
+        {{ cd.common_funcs[:6]|join(', ') }}{% if cd.common_funcs|length > 6 %}…{% endif %}
+      </div>
+      {% endif %}
+      {% if cd.only_a_funcs %}
+      <div class="col-md-6">
+        <span class="badge bg-primary">仅A函数 ({{ cd.only_a_funcs|length }})</span>
+        {{ cd.only_a_funcs[:4]|join(', ') }}{% if cd.only_a_funcs|length > 4 %}…{% endif %}
+      </div>
+      {% endif %}
+      {% if cd.only_b_funcs %}
+      <div class="col-md-6">
+        <span class="badge bg-secondary">仅B函数 ({{ cd.only_b_funcs|length }})</span>
+        {{ cd.only_b_funcs[:4]|join(', ') }}{% if cd.only_b_funcs|length > 4 %}…{% endif %}
+      </div>
+      {% endif %}
+      {% if cd.common_imports %}
+      <div class="col-md-6">
+        <span class="badge bg-info text-dark">共同导入 ({{ cd.common_imports|length }})</span>
+        {{ cd.common_imports[:6]|join(', ') }}{% if cd.common_imports|length > 6 %}…{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- ===== 并排文档预览 ===== -->
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-primary bg-opacity-10 fw-semibold small py-2 d-flex justify-content-between align-items-center">
+        <span><span class="badge bg-primary me-1">A</span> {{ left.student }}{% if left.file_name %} — {{ left.file_name }}{% endif %}</span>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('submission_file', id=left.id, download=1) }}">⬇ 下载</a>
+      </div>
+      <div class="card-body p-3">
+        {% if can_preview %}
+        <div class="docx-preview-container">{{ left_preview_html | safe }}</div>
+        {% elif left.content_text %}
+        <div class="raw-text-preview">{{ left.content_text }}</div>
+        {% else %}
+        <div class="text-muted fst-italic py-4 text-center">无可提取文本内容，请下载原始文件查看。</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-secondary bg-opacity-10 fw-semibold small py-2 d-flex justify-content-between align-items-center">
+        <span><span class="badge bg-secondary me-1">B</span> {{ right.student }}{% if right.file_name %} — {{ right.file_name }}{% endif %}</span>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('submission_file', id=right.id, download=1) }}">⬇ 下载</a>
+      </div>
+      <div class="card-body p-3">
+        {% if can_preview %}
+        <div class="docx-preview-container">{{ right_preview_html | safe }}</div>
+        {% elif right.content_text %}
+        <div class="raw-text-preview">{{ right.content_text }}</div>
+        {% else %}
+        <div class="text-muted fst-italic py-4 text-center">无可提取文本内容，请下载原始文件查看。</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block head %}
+<style>
+  .raw-text-preview {
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 72vh;
+    overflow-y: auto;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .docx-preview-container {
+    max-height: 72vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .docx-preview-container h1, .docx-preview-container h2,
+  .docx-preview-container h3, .docx-preview-container h4 {
+    margin-top: 0.75em; margin-bottom: 0.35em;
+  }
+  .docx-preview-container h1 { font-size: 1.5rem; }
+  .docx-preview-container h2 { font-size: 1.3rem; }
+  .docx-preview-container h3 { font-size: 1.15rem; }
+  .docx-preview-container p  { margin-bottom: 0.5em; line-height: 1.7; }
+  .docx-preview-container table {
+    width: 100%; border-collapse: collapse; margin: 0.75em 0; font-size: 0.875rem;
+  }
+  .docx-preview-container table td, .docx-preview-container table th {
+    border: 1px solid #dee2e6; padding: 0.4em 0.6em; vertical-align: top;
+  }
+  .docx-preview-container table th { background: #f1f3f5; font-weight: 600; }
+  .docx-preview-container img { max-width: 100%; height: auto; margin: 0.5em 0; }
+  .docx-preview-container ul, .docx-preview-container ol {
+    padding-left: 1.5em; margin-bottom: 0.5em;
+  }
+  .docx-preview-container blockquote {
+    border-left: 3px solid #dee2e6; padding-left: 1em; margin: 0.5em 0; color: #6c757d;
+  }
+</style>
+{% endblock %}

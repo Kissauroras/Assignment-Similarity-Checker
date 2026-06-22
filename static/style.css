@@ -1,0 +1,39 @@
+:root {
+  --app-bg: #f5f7fb;
+  --app-border: #e5e7eb;
+}
+
+body {
+  background: linear-gradient(180deg, #eef2f7 0%, #f8fafc 100%);
+}
+
+.card {
+  border: 1px solid var(--app-border);
+  border-radius: 1rem;
+}
+
+.navbar-brand {
+  letter-spacing: 0.03em;
+}
+
+.stat-card {
+  border: none;
+  border-radius: 1rem;
+}
+
+.table thead th {
+  white-space: nowrap;
+}
+
+.badge {
+  letter-spacing: 0.02em;
+}
+
+.form-control,
+.form-select {
+  border-radius: 0.75rem;
+}
+
+.btn {
+  border-radius: 0.75rem;
+}

@@ -1,0 +1,264 @@
+{% extends 'base.html' %} {% block title %}批改统计 - 作业/实验报告系统{%
+endblock %} {% block content %}
+<div
+  class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4"
+>
+  <div>
+    <h1 class="h4 mb-1">批改统计</h1>
+    <p class="text-muted mb-0">
+      {% if selected_course_name %}课程：{{ selected_course_name }}{% endif %}
+      {% if selected_course_name and selected_assignment_title %} / {% endif %}
+      {% if selected_assignment_title %}作业：{{ selected_assignment_title }}{%
+      endif %}
+    </p>
+  </div>
+  {% if page_assignment_id %}
+  <a
+    class="btn btn-outline-primary"
+    href="{{ url_for('grade_export', assignment_id=page_assignment_id) }}"
+    >导出统计</a
+  >
+  {% else %}
+  <button class="btn btn-outline-primary" disabled>导出统计</button>
+  {% endif %}
+</div>
+
+{% if not has_courses %}
+<div class="alert alert-warning shadow-sm">
+  当前教师还没有创建课程，请先到课程管理中新建课程。
+</div>
+{% else %}
+<div class="row g-4 mb-4">
+  <div class="col-xl-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-3">切换课程</h2>
+        {% if page_assignment_id %}
+        <form
+          method="get"
+          action="{{ url_for('grade_statistics', assignment_id=page_assignment_id) }}"
+          class="row g-2 align-items-end"
+        >
+          <div class="col-12">
+            <label class="form-label">课程</label>
+            <select class="form-select" name="course_id">
+              {% for course in course_options %}
+              <option
+                value="{{ course.id }}"
+                {%
+                if
+                course.selected
+                %}selected{%
+                endif
+                %}
+              >
+                {{ course.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary w-100">
+              查看该课程作业统计
+            </button>
+          </div>
+        </form>
+        {% else %}
+        <p class="text-muted mb-0">当前课程暂无作业，因此无法切换统计。</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-3">切换作业</h2>
+        {% if page_assignment_id %}
+        <form
+          method="get"
+          action="{{ url_for('grade_statistics', assignment_id=page_assignment_id) }}"
+          class="row g-2 align-items-end"
+        >
+          <input
+            type="hidden"
+            name="course_id"
+            value="{{ selected_course_id or '' }}"
+          />
+          <div class="col-lg-9">
+            <label class="form-label">作业</label>
+            <select class="form-select" name="assignment_id">
+              {% for assignment in assignment_options %}
+              <option
+                value="{{ assignment.id }}"
+                {%
+                if
+                assignment.selected
+                %}selected{%
+                endif
+                %}
+              >
+                {{ assignment.title }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-lg-3">
+            <button type="submit" class="btn btn-success w-100">
+              查看作业统计
+            </button>
+          </div>
+        </form>
+        {% else %}
+        <p class="text-muted mb-0">
+          当前课程暂无作业，请先创建作业后再查看统计。
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">平均分</div>
+        <div class="display-6">{{ statistics.average_score }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">最高分</div>
+        <div class="display-6">{{ statistics.max_score }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">最低分</div>
+        <div class="display-6">{{ statistics.min_score }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">成绩与相似度</h2>
+        <div class="row g-4">
+          <div class="col-12 col-xxl-6">
+            <h3 class="h6 text-muted">分数分布</h3>
+            <canvas id="scoreChart" height="120"></canvas>
+          </div>
+          <div class="col-12 col-xxl-6">
+            <h3 class="h6 text-muted">相似度分布</h3>
+            <canvas id="similarityChart" height="120"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">提交概览</h2>
+        <p class="mb-3 text-muted">提交数：{{ statistics.submission_count }}</p>
+        {% if submission_rows %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>学生</th>
+                <th>检测方式</th>
+                <th>成绩</th>
+                <th>相似度</th>
+                <th>最相似源头</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in submission_rows %}
+              <tr>
+                <td>{{ row.student }}</td>
+                <td>
+                  <span class="badge bg-info text-dark"
+                    >{{ row.analysis_mode_label or '文本相似度' }}</span
+                  >
+                </td>
+                <td>{{ row.score if row.score is not none else '未评分' }}</td>
+                <td>
+                  <span
+                    class="badge {% if row.similarity >= 70 %}bg-danger{% elif row.similarity >= 40 %}bg-warning text-dark{% else %}bg-success{% endif %}"
+                  >
+                    {{ row.similarity }}%
+                  </span>
+                </td>
+                <td>
+                  {% if row.similar_to_student %} {{ row.similar_to_student }}
+                  {% if row.similar_to_submit_time %}
+                  <div class="text-muted small">
+                    {{ row.similar_to_submit_time }}
+                  </div>
+                  {% endif %} {% else %}
+                  <span class="text-muted">首次提交</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-muted">该作业暂无提交记录。</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %} {% endblock %} {% block scripts %} {% if page_assignment_id %}
+<script>
+  const scoreCtx = document.getElementById('scoreChart');
+  if (scoreCtx) {
+    new Chart(scoreCtx, {
+      type: 'bar',
+      data: {
+        labels: {{ statistics.score_labels | tojson }},
+        datasets: [{
+          label: '人数',
+          data: {{ statistics.score_values | tojson }},
+          backgroundColor: '#0d6efd'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+
+  const similarityCtx = document.getElementById('similarityChart');
+  if (similarityCtx) {
+    new Chart(similarityCtx, {
+      type: 'bar',
+      data: {
+        labels: {{ statistics.similarity_labels | tojson }},
+        datasets: [{
+          label: '人数',
+          data: {{ statistics.similarity_values | tojson }},
+          backgroundColor: '#dc3545'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+</script>
+{% endif %} {% endblock %}

@@ -1,0 +1,11 @@
+flask
+flask-sqlalchemy
+python-dotenv
+scikit-learn
+python-docx
+PyPDF2
+werkzeug
+pillow
+pytesseract
+mammoth
+openai

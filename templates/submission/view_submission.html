@@ -1,0 +1,96 @@
+{% extends 'base.html' %} {% block title %}查看提交 - 作业/实验报告系统{%
+endblock %} {% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h1 class="h4">提交详情</h1>
+        <p class="mb-1"><strong>作业：</strong>{{ submission.assignment }}</p>
+        <p class="mb-1"><strong>学生：</strong>{{ submission.student }}</p>
+        <p class="mb-1">
+          <strong>检测方式：</strong>
+          <span class="badge bg-info text-dark"
+            >{{ submission.analysis_mode_label or '文本相似度' }}</span
+          >
+        </p>
+        <p class="mb-1">
+          <strong>相似度：</strong
+          ><span class="badge bg-warning text-dark"
+            >{{ submission.similarity_score }}%</span
+          >
+        </p>
+        <p class="mb-1">
+          <strong>最相似源头：</strong>
+          {% if submission.similar_to_student %} {{
+          submission.similar_to_student }} {% if
+          submission.similar_to_submit_time %}
+          <span class="text-muted small"
+            >（{{ submission.similar_to_submit_time }}）</span
+          >
+          {% endif %} {% else %}
+          <span class="text-muted">首次提交，无历史对比对象</span>
+          {% endif %}
+        </p>
+        {% if submission.warning %}
+        <div class="alert alert-danger">
+          当前提交的相似度高于 70%，建议重点核查内容来源。
+        </div>
+        {% endif %}
+        {% if submission.similar_to_submission_id %}
+        <div class="mb-3">
+          <a
+            class="btn btn-outline-warning"
+            href="{{ url_for('compare_submission', id=submission.id, tab_id=current_tab_id) if current_tab_id else url_for('compare_submission', id=submission.id) }}"
+          >
+            📊 查看相似度对比报告
+          </a>
+        </div>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <a
+            class="btn btn-outline-primary"
+            target="_blank"
+            href="{{ url_for('submission_file', id=submission.id, tab_id=current_tab_id) if current_tab_id else url_for('submission_file', id=submission.id) }}"
+            >查看原文件</a
+          >
+          {% if submission.file_ext == '.docx' %}
+          <a
+            class="btn btn-outline-success"
+            target="_blank"
+            href="{{ url_for('submission_preview', id=submission.id, from_page='view', tab_id=current_tab_id) if current_tab_id else url_for('submission_preview', id=submission.id, from_page='view') }}"
+            >Word 在线预览</a
+          >
+          {% endif %}
+          <a
+            class="btn btn-outline-secondary"
+            href="{{ url_for('submission_file', id=submission.id, download=1, tab_id=current_tab_id) if current_tab_id else url_for('submission_file', id=submission.id, download=1) }}"
+            >下载原文件</a
+          >
+        </div>
+        <hr />
+        <h2 class="h6">提交内容</h2>
+        <div
+          class="border rounded p-3 bg-light"
+          style="white-space: pre-wrap; max-height: 72vh; overflow: auto"
+        >
+          {{ submission.content_text or
+          '暂无可提取文本。请点击“查看原文件”查看原始附件。' }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">教师反馈</h2>
+        <p class="text-muted">{{ submission.feedback }}</p>
+        <a
+          class="btn btn-primary w-100"
+          href="{{ url_for('grade_detail', submission_id=submission.id, tab_id=current_tab_id) if current_tab_id else url_for('grade_detail', submission_id=submission.id) }}"
+          >进入批改</a
+        >
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

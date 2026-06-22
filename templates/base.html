@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}作业/实验报告系统{% endblock %}</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+      <div class="container">
+        <a
+          class="navbar-brand fw-semibold"
+          href="{{ url_for('dashboard') if current_user_name else url_for('login') }}"
+          >作业/实验报告提交系统</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="切换导航"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('dashboard') }}">首页</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('teacher_courses') }}"
+                >教师课程</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('student_select_course') }}"
+                >学生选课</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('my_submissions') }}"
+                >我的提交</a
+              >
+            </li>
+          </ul>
+          <div class="d-flex align-items-center gap-2 text-white">
+            {% if current_user_name %}
+            <span class="small"
+              >{{ current_user_name }} / {{ current_user_role_label or
+              current_user_role or 'guest' }}</span
+            >
+            <a
+              class="btn btn-outline-light btn-sm"
+              href="{{ url_for('logout') }}"
+              >退出</a
+            >
+            {% else %}
+            <a
+              class="btn btn-outline-light btn-sm"
+              href="{{ url_for('login') }}"
+              >登录</a
+            >
+            <a class="btn btn-warning btn-sm" href="{{ url_for('register') }}"
+              >注册</a
+            >
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container pt-3">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %}
+      <div class="vstack gap-2 mb-3">
+        {% for category, message in messages %}
+        <div
+          class="alert alert-{{ category }} alert-dismissible fade show mb-0"
+          role="alert"
+        >
+          {{ message }}
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+            aria-label="关闭"
+          ></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% endwith %} {% if current_user_name and request.endpoint not
+      in ['dashboard', 'login', 'register', 'index'] %}
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <a
+          class="btn btn-outline-secondary btn-sm"
+          href="javascript:void(0)"
+          onclick="if (history.length > 1) { history.back(); } else { window.location.href='{{ url_for('dashboard', tab_id=current_tab_id) if current_tab_id else url_for('dashboard') }}'; } return false;"
+        >
+          返回上一级
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <main class="container py-4">{% block content %}{% endblock %}</main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+      (function () {
+        const storageKey = "comprehensive_practical_project_tab_id";
+        const currentUrlTabId = new URLSearchParams(window.location.search).get(
+          "tab_id",
+        );
+        let tabId = currentUrlTabId || sessionStorage.getItem(storageKey);
+        if (!tabId) {
+          if (window.crypto && window.crypto.randomUUID) {
+            tabId = window.crypto.randomUUID();
+          } else {
+            tabId = String(Date.now()) + Math.random().toString(16).slice(2);
+          }
+        }
+        sessionStorage.setItem(storageKey, tabId);
+
+        const attachTabId = () => {
+          document.querySelectorAll("a[href]").forEach((anchor) => {
+            try {
+              const url = new URL(anchor.href, window.location.origin);
+              if (url.origin === window.location.origin) {
+                url.searchParams.set("tab_id", tabId);
+                anchor.href = url.toString();
+              }
+            } catch (error) {
+              return;
+            }
+          });
+
+          document.querySelectorAll("form").forEach((form) => {
+            let hiddenInput = form.querySelector('input[name="tab_id"]');
+            if (!hiddenInput) {
+              hiddenInput = document.createElement("input");
+              hiddenInput.type = "hidden";
+              hiddenInput.name = "tab_id";
+              form.appendChild(hiddenInput);
+            }
+            hiddenInput.value = tabId;
+
+            const action = form.getAttribute("action");
+            if (action) {
+              try {
+                const url = new URL(action, window.location.origin);
+                if (url.origin === window.location.origin) {
+                  url.searchParams.set("tab_id", tabId);
+                  form.action = url.toString();
+                }
+              } catch (error) {
+                return;
+              }
+            }
+          });
+        };
+
+        attachTabId();
+      })();
+    </script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

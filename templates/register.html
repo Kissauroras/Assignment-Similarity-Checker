@@ -1,0 +1,51 @@
+{% extends 'base.html' %} {% block title %}注册 - 作业/实验报告系统{% endblock
+%} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">注册</h1>
+        <form method="post" action="{{ url_for('register') }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">用户名</label>
+              <input
+                type="text"
+                class="form-control"
+                name="username"
+                placeholder="请输入用户名"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">角色</label>
+              <select class="form-select" name="role">
+                <option value="student">学生</option>
+                <option value="teacher">教师</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">密码</label>
+              <input
+                type="password"
+                class="form-control"
+                name="password"
+                placeholder="请输入密码"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">确认密码</label>
+              <input
+                type="password"
+                class="form-control"
+                name="confirm_password"
+                placeholder="再次输入密码"
+              />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success mt-3">创建账号</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

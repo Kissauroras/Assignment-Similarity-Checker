@@ -1,0 +1,70 @@
+{% extends 'base.html' %} {% block head %}
+<style>
+  .docx-preview img {
+    max-width: 100%;
+    height: auto;
+  }
+  .docx-preview table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .docx-preview table,
+  .docx-preview td,
+  .docx-preview th {
+    border: 1px solid #dee2e6;
+  }
+  .docx-preview td,
+  .docx-preview th {
+    padding: 0.35rem 0.5rem;
+    vertical-align: top;
+  }
+  .docx-preview p {
+    margin-bottom: 0.5rem;
+  }
+</style>
+{% endblock %} {% block title %}Word 在线预览 - 作业/实验报告系统{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-3">
+    <div class="card shadow-sm sticky-top" style="top: 1rem">
+      <div class="card-body">
+        <h1 class="h5 mb-3">Word 在线预览</h1>
+        <p class="mb-1"><strong>作业：</strong>{{ submission.assignment }}</p>
+        <p class="mb-1"><strong>学生：</strong>{{ submission.student }}</p>
+        <p class="mb-1">
+          <strong>文件：</strong>{{ submission.file_name or '未知' }}
+        </p>
+        <p class="mb-3">
+          <strong>检测方式：</strong>
+          <span class="badge bg-info text-dark"
+            >{{ submission.analysis_mode_label or '文本相似度' }}</span
+          >
+        </p>
+        <div class="d-grid gap-2">
+          <a class="btn btn-primary" href="{{ back_url }}">{{ back_label }}</a>
+          <a
+            class="btn btn-outline-secondary"
+            href="{{ url_for('submission_file', id=submission.id, download=1, tab_id=current_tab_id) if current_tab_id else url_for('submission_file', id=submission.id, download=1) }}"
+            >下载原文件</a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-9">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 mb-0">文档预览</h2>
+          <span class="text-muted small"
+            >保留标题、表格和图片（取决于原文件质量）</span
+          >
+        </div>
+        <div class="docx-preview border rounded p-4 bg-white">
+          {{ preview_html | safe }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

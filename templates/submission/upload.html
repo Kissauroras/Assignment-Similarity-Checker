@@ -1,0 +1,43 @@
+{% extends 'base.html' %} {% block title %}上传提交 - 作业/实验报告系统{%
+endblock %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">上传提交</h1>
+        {% if is_past_deadline %}
+        <div class="alert alert-warning">
+          <strong>⚠ 补交通知</strong><br>
+          当前作业：{{ assignment.title }}，截止时间：{{ assignment.deadline }}<br>
+          截止时间已过，本次提交将标记为<strong>补交</strong>。
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+          当前作业：{{ assignment.title }}，截止时间：{{ assignment.deadline }}
+        </div>
+        {% endif %}
+        <form
+          method="post"
+          action="{{ url_for('upload_submission', assignment_id=assignment.id) }}"
+          enctype="multipart/form-data"
+        >
+          <div class="mb-3">
+            <label class="form-label">上传文件</label>
+            <input type="file" class="form-control" name="submission_file" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">文本内容</label>
+            <textarea
+              class="form-control"
+              name="content_text"
+              rows="8"
+              placeholder="可粘贴作业文本或说明"
+            ></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">提交作业</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %} {% block title %}新建课程 - 作业/实验报告系统{%
+endblock %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">新建课程</h1>
+        <form method="post" action="{{ url_for('create_course') }}">
+          <div class="mb-3">
+            <label class="form-label">课程名称</label>
+            <input
+              type="text"
+              class="form-control"
+              name="name"
+              placeholder="请输入课程名称"
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">任课教师</label>
+            <select class="form-select" name="teacher_id">
+              {% for teacher in teachers %}
+              <option value="{{ teacher.id }}">{{ teacher.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">课程简介</label>
+            <textarea
+              class="form-control"
+              name="description"
+              rows="4"
+              placeholder="填写课程简介"
+            ></textarea>
+          </div>
+          <button type="submit" class="btn btn-success">保存课程</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

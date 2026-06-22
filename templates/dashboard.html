@@ -1,0 +1,171 @@
+{% extends 'base.html' %} {% block title %}首页 - 作业/实验报告系统{% endblock
+%} {% block content %}
+<div class="row align-items-center mb-4">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-2">
+      {% if role == 'teacher' %}教师工作台{% else %}学生工作台{% endif %}
+    </h1>
+    <p class="text-muted mb-0">
+      {% if role == 'teacher' %}管理课程、发布作业、批改提交与查看统计。{% else
+      %}完成选课、查看作业并上传提交。{% endif %}
+    </p>
+  </div>
+  <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+    {% if role == 'teacher' and featured_assignment_id %}
+    <a
+      class="btn btn-outline-primary me-2"
+      href="{{ url_for('grade_statistics', assignment_id=featured_assignment_id) }}"
+      >快速入口</a
+    >
+    {% elif role == 'student' and featured_course_id %}
+    <a
+      class="btn btn-outline-primary me-2"
+      href="{{ url_for('student_assignments', course_id=featured_course_id) }}"
+      >快速入口</a
+    >
+    {% endif %} {% for action in quick_actions %}
+    <a class="btn {{ action.class }} me-2" href="{{ action.url }}"
+      >{{ action.label }}</a
+    >
+    {% endfor %}
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card text-white bg-primary h-100">
+      <div class="card-body">
+        <div class="small text-uppercase">
+          {% if role == 'teacher' %}课程数{% else %}已选课程{% endif %}
+        </div>
+        <div class="display-6">{{ stats.courses }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card text-white bg-success h-100">
+      <div class="card-body">
+        <div class="small text-uppercase">
+          {% if role == 'teacher' %}作业数{% else %}课程作业{% endif %}
+        </div>
+        <div class="display-6">{{ stats.assignments }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card text-white bg-warning h-100">
+      <div class="card-body">
+        <div class="small text-uppercase">
+          {% if role == 'teacher' %}提交数{% else %}我的提交{% endif %}
+        </div>
+        <div class="display-6">{{ stats.submissions }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card text-white bg-danger h-100">
+      <div class="card-body">
+        <div class="small text-uppercase">高相似度</div>
+        <div class="display-6">{{ stats.flagged }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">最近提交</div>
+  <div class="card-body p-0">
+    <table class="table table-striped table-hover mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>学生</th>
+          <th>作业</th>
+          <th>得分</th>
+          <th>相似度</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in recent_submissions %}
+        <tr>
+          <td>{{ item.student }}</td>
+          <td>{{ item.assignment }}</td>
+          <td>{{ item.score }}</td>
+          <td>
+            <span
+              class="badge {% if item.similarity > 70 %}bg-danger{% else %}bg-secondary{% endif %}"
+              >{{ item.similarity }}%</span
+            >
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">功能入口</h2>
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">
+            <a
+              class="btn btn-primary w-100"
+              href="{{ url_for('teacher_courses') }}"
+              >教师课程管理</a
+            >
+          </div>
+          <div class="col-md-6">
+            <a
+              class="btn btn-success w-100"
+              href="{{ url_for('student_select_course') }}"
+              >学生选课</a
+            >
+          </div>
+          <div class="col-md-6">
+            <a
+              class="btn btn-warning w-100"
+              href="{{ url_for('my_submissions') }}"
+              >查看我的提交</a
+            >
+          </div>
+          <div class="col-md-6">
+            {% if role == 'teacher' %} {% if featured_assignment_id %}
+            <a
+              class="btn btn-danger w-100"
+              href="{{ url_for('grade_statistics', assignment_id=featured_assignment_id) }}"
+              >查看批改统计</a
+            >
+            {% else %}
+            <button class="btn btn-danger w-100" type="button" disabled>
+              暂无统计数据
+            </button>
+            {% endif %} {% else %} {% if featured_course_id %}
+            <a
+              class="btn btn-danger w-100"
+              href="{{ url_for('student_assignments', course_id=featured_course_id) }}"
+              >查看课程作业</a
+            >
+            {% else %}
+            <button class="btn btn-danger w-100" type="button" disabled>
+              暂无课程作业
+            </button>
+            {% endif %} {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">项目简述</h2>
+        <p class="text-muted mb-0">
+          这是一个用于课程作业和实验报告提交的系统，支持学生选课、上传文件、查看提交记录，也支持教师批改、查重和统计导出。
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

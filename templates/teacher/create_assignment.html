@@ -1,0 +1,51 @@
+{% extends 'base.html' %} {% block title %}新建作业 - 作业/实验报告系统{%
+endblock %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">新建作业</h1>
+        <form method="post" action="{{ url_for('create_assignment') }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">所属课程</label>
+              <select class="form-select" name="course_id">
+                {% for course in courses %}
+                <option value="{{ course.id }}">{{ course.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">截止时间</label>
+              <input
+                type="datetime-local"
+                class="form-control"
+                name="deadline"
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label">作业标题</label>
+              <input
+                type="text"
+                class="form-control"
+                name="title"
+                placeholder="请输入作业标题"
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label">作业描述</label>
+              <textarea
+                class="form-control"
+                name="description"
+                rows="5"
+                placeholder="请输入作业要求"
+              ></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary mt-3">保存作业</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
